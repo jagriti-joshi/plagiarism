@@ -14,7 +14,7 @@ export default function AppShell({
 
       <Sidebar />
 
-      <main className="ml-72 min-h-screen">
+      <main className="ml-60 min-h-screen">
 
         <Topbar
           title={title}
@@ -22,7 +22,7 @@ export default function AppShell({
           action={action}
         />
 
-        <div className="px-10 py-8">
+        <div className="px-6 py-6">
           {children}
         </div>
 

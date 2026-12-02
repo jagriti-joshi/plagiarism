@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Plagiarism Checker",
-  description: "Turnitin-style plagiarism system",
+  description: " plagiarism system",
 };
 
 export default function RootLayout({ children }) {

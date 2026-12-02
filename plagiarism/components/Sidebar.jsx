@@ -30,9 +30,9 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 z-40 h-screen w-72 border-r border-slate-200 bg-white">
+    <aside className="fixed left-0 top-0 z-40 h-screen w-60 border-r border-slate-200 bg-white">
 
-      <div className="border-b border-slate-200 px-8 py-7">
+      <div className="border-b border-slate-200 px-3 py-2">
         <div className="flex items-center gap-3">
 
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white font-bold">
@@ -59,13 +59,13 @@ export default function Sidebar() {
             <Link
               key={href}
               href={href}
-              className={`mb-2 flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+              className={`mb-2 flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium transition ${
                 active
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:bg-slate-100"
+                  ? "bg-slate-200 text-slate-900"
+                  : "text-slate-500 hover:bg-slate-100"
               }`}
             >
-              <Icon size={18} />
+              <Icon size={15} />
               {label}
             </Link>
           );

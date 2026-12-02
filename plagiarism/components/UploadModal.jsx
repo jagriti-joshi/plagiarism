@@ -5,32 +5,96 @@ import { FileUp, Sparkles, X } from "lucide-react";
 
 export default function UploadModal({ onClose, onUpload }) {
   const [file, setFile] = useState(null);
+  const [summary, setSummary] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [error, setError] = useState("");
 
   const reset = () => {
     setFile(null);
+    setSummary("");
     setIsDragging(false);
+    setError("");
   };
 
   const handleCreate = () => {
-    if (!file) return;
+    if (!file || !summary.trim()) return;
+
+    if (file.type !== "application/pdf") {
+      setError("Only PDF files are allowed.");
+      return;
+    }
 
     const title = file.name.replace(/\.[^/.]+$/, "");
+const similarity = Math.floor(Math.random() * 30);
 
-    const document = {
-      id: Date.now(),
-      title,
-      filename: file.name,
-      type: file.type || "PDF",
-      status: "Pending",
-      date: new Date().toLocaleDateString(),
-    };
+const document = {
+  id: Date.now(),
+  title,
+  filename: file.name,
+  fileUrl: URL.createObjectURL(file),
+  mimeType: file.type,
+
+  type: "PDF",
+  status: "Verified",
+  date: new Date().toLocaleDateString(),
+  summary,
+
+  size: file.size,
+  pages: Math.floor(Math.random() * 10) + 1,
+  wordCount: Math.floor(Math.random() * 3000) + 500,
+
+  similarity,
+
+  exactMatches: Math.floor(similarity * 0.3),
+  nearMatches: Math.floor(similarity * 0.2),
+  paraphrased: Math.floor(similarity * 0.4),
+  reorderedSentences: Math.floor(similarity * 0.1),
+  reusedPhrases: Math.floor(similarity * 0.2),
+
+  aiScore: Math.floor(Math.random() * 10),
+
+  sourcesFound: Math.floor(Math.random() * 20) + 5,
+
+  citationScore: 92,
+  missingCitations: Math.floor(Math.random() * 4),
+  missingQuotes: Math.floor(Math.random() * 3),
+  improperReferences: Math.floor(Math.random() * 3),
+
+  websites: Math.floor(Math.random() * 15),
+  journals: Math.floor(Math.random() * 10),
+  books: Math.floor(Math.random() * 8),
+  studentPapers: Math.floor(Math.random() * 6),
+
+  patchworkLevel: "Moderate",
+
+  sourceMatches: [
+    {
+      source: "Wikipedia",
+      type: "Website",
+      match: "8%",
+    },
+    {
+      source: "ResearchGate",
+      type: "Journal",
+      match: "6%",
+    },
+    {
+      source: "Medium",
+      type: "Blog",
+      match: "4%",
+    },
+    {
+      source: "Scribd",
+      type: "Document",
+      match: "3%",
+    },
+  ],
+};
 
     onUpload(document);
 
     reset();
   };
-
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -38,17 +102,36 @@ export default function UploadModal({ onClose, onUpload }) {
 
     const uploadedFile = e.dataTransfer.files[0];
 
-    if (uploadedFile) {
-      setFile(uploadedFile);
+    if (!uploadedFile) return;
+
+    if (uploadedFile.type !== "application/pdf") {
+      setError("Only PDF files are allowed.");
+      return;
     }
+
+    setError("");
+    setFile(uploadedFile);
   };
 
+  const handleFileSelect = (e) => {
+    const selectedFile = e.target.files[0];
+
+    if (!selectedFile) return;
+
+    if (selectedFile.type !== "application/pdf") {
+      setError("Only PDF files are allowed.");
+      setFile(null);
+      return;
+    }
+
+    setError("");
+    setFile(selectedFile);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
 
-      <div className=" rounded-3xl bg-white p-6 shadow-xl">
-
+      <div className="w-[700px] rounded-3xl bg-white p-6 shadow-xl">
 
         {/* HEADER */}
 
@@ -69,7 +152,6 @@ export default function UploadModal({ onClose, onUpload }) {
 
           </div>
 
-
           <button
             onClick={() => {
               reset();
@@ -81,8 +163,6 @@ export default function UploadModal({ onClose, onUpload }) {
 
         </div>
 
-
-
         {/* UPLOAD AREA */}
 
         <div
@@ -90,13 +170,8 @@ export default function UploadModal({ onClose, onUpload }) {
             e.preventDefault();
             setIsDragging(true);
           }}
-
-          onDragLeave={() =>
-            setIsDragging(false)
-          }
-
+          onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-
           className={`rounded-2xl border-2 border-dashed p-10 text-center ${
             isDragging
               ? "border-indigo-600 bg-indigo-50"
@@ -109,31 +184,26 @@ export default function UploadModal({ onClose, onUpload }) {
             className="mx-auto mb-4 text-indigo-600"
           />
 
-
           <p className="font-medium">
-            Drag & drop your document here
+            Drag & drop your PDF here
           </p>
-
 
           <p className="my-2 text-sm text-slate-500">
-            or
+            PDF files only
           </p>
-
 
           <label className="cursor-pointer rounded-xl bg-indigo-600 px-5 py-3 text-white">
 
-            Browse File
+            Browse PDF
 
             <input
               type="file"
+              accept=".pdf"
               className="hidden"
-              onChange={(e)=>
-                setFile(e.target.files[0])
-              }
+              onChange={handleFileSelect}
             />
 
           </label>
-
 
           {file && (
 
@@ -153,7 +223,35 @@ export default function UploadModal({ onClose, onUpload }) {
 
         </div>
 
+        {/* ERROR MESSAGE */}
 
+        {error && (
+
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {error}
+          </div>
+
+        )}
+
+        {/* SUMMARY */}
+
+        <div className="mt-6">
+
+          <label className="mb-2 block font-medium text-slate-700">
+            Abstract <span className="text-red-500">*</span>
+          </label>
+
+          <textarea
+            value={summary}
+            onChange={(e) =>
+              setSummary(e.target.value)
+            }
+            placeholder="Enter publication Abstract..."
+            rows={5}
+            className="w-full rounded-2xl border border-slate-300 p-4 outline-none focus:border-indigo-500"
+          />
+
+        </div>
 
         {/* BUTTONS */}
 
@@ -164,27 +262,20 @@ export default function UploadModal({ onClose, onUpload }) {
               reset();
               onClose();
             }}
-
             className="rounded-xl border border-slate-200 px-5 py-3"
           >
             Cancel
           </button>
 
-
           <button
-
             onClick={handleCreate}
-
-            disabled={!file}
-
-            className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white disabled:opacity-50"
-
+            disabled={!file || !summary.trim()}
+            className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             Create Publication
           </button>
 
         </div>
-
 
       </div>
 

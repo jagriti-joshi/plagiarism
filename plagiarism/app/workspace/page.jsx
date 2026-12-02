@@ -2,16 +2,28 @@
 
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "../../components/AppShell";
-import CheckModal from "../../components/CheckModal";
+import CheckDocument from "../../components/CheckDocument";
 import UploadModal from "../../components/UploadModal";
+import ViewDocument from "../../components/ViewDocument";
 import SummaryPanel from "../../components/SummaryPanel";
-import { Search } from "lucide-react";
+import {
+  Search,
+  Trash2,
+  Eye,
+  FileSearch,
+  LayoutGrid,
+} from "lucide-react";
+
+
+
 
 export default function Workspace() {
   const [documents, setDocuments] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [activeDocument, setActiveDocument] = useState(null);
-  const [checkModalOpen, setCheckModalOpen] = useState(false);
+  const [viewDocument, setViewDocument] = useState(null);
+  const [checkDocument, setCheckDocument] = useState(null);
+  const [deleteDoc, setDeleteDoc] = useState(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -55,31 +67,56 @@ export default function Workspace() {
     );
   }, [documents, search]);
 
+   if (viewDocument) {
   return (
+    <AppShell title="View Publication" subtitle="">
+      <ViewDocument
+        document={viewDocument}
+        onBack={() => setViewDocument(null)}
+      />
+    </AppShell>
+  );
+}
+
+
+if (checkDocument) {
+  return (
+    <AppShell 
+      title="Similarity Report" 
+      subtitle="Plagiarism analysis report"
+    >
+
+      <CheckDocument
+        document={checkDocument}
+        onClose={() => setCheckDocument(null)}
+      />
+
+    </AppShell>
+  );
+}
+  return (
+  
+
     <AppShell title="Workspace" subtitle="">
-      <div className="flex gap-6">
+      <div className="mt-6 flex items-start gap-6">
 
         {/* LEFT SIDE */}
 
-        <div
-          className={`transition-all duration-300 ${
-            activeDocument ? "w-[68%]" : "w-full"
-          }`}
-        >
+        <div className="flex-1">
 
         {/* SEARCH BAR */}
 
-<div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
+<div className="rounded-[15px] border border-slate-200 bg-white p-3 shadow-sm">
 
-  <div className="flex items-center gap-3">
+  <div className="flex items-center gap-2">
 
 
     {/* Search Input */}
 
-    <div className="flex flex-1 items-center rounded-2xl border border-slate-200 px-5 py-4">
+    <div className="flex flex-1 items-center rounded-2xl border border-slate-200 px-6 py-3">
 
       <Search
-        size={20}
+        size={15}
         className="text-slate-400"
       />
 
@@ -100,7 +137,7 @@ export default function Workspace() {
     {/* Search Button */}
 
     <button
-      className="rounded-xl bg-indigo-600 px-8 py-4 font-semibold text-white"
+      className="rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white"
     >
       Search
     </button>
@@ -111,7 +148,7 @@ export default function Workspace() {
 
     <button
       onClick={()=>setSearch("")}
-      className="rounded-xl border border-slate-200 px-6 py-4 font-medium"
+      className="rounded-xl border border-slate-200 px-3 py-3 font-medium"
     >
       Reset list
     </button>
@@ -122,9 +159,9 @@ export default function Workspace() {
 
     <button
       onClick={()=>setOpenModal(true)}
-      className="rounded-xl bg-indigo-600 px-8 py-4 font-semibold text-white"
+      className="rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white"
     >
-      + New publication
+      + New Document
     </button>
 
 
@@ -135,12 +172,20 @@ export default function Workspace() {
 
           {/* TABLE */}
 
-          <div className="mt-8 overflow-hidden border border-slate-200 bg-white shadow-sm">
+         <div className="mt-6 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
 
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-3">
 
-              <div className="font-bold text-xl">
-                {filteredDocuments.length} Records
+              <div className="flex items-center gap-2 text-[17px] font-semibold text-[#1e293b]">
+                <LayoutGrid
+                  size={15}
+                  className="text-[#64748b]"
+                />
+                <span>{filteredDocuments.length} Records</span>
+
+                <span className="font-normal text-[#64748b]">
+                  · page 1 of 2
+                </span>
               </div>
 
 
@@ -155,39 +200,39 @@ export default function Workspace() {
 
               <thead>
 
-                <tr className="bg-slate-50">
+                <tr className="bg-[#f8fafc]">
 
-                  <th className="px-6 py-4">
+                  <th className="px-2 py-2">
                     <input type="checkbox" />
                   </th>
 
 
-                  <th className="px-6 py-4 text-left">
+                  <th className="px-6 py-4 text-left text-slate-500">
                     #
                   </th>
 
 
-                  <th className="px-6 py-4 text-left text-slate-400">
+                  <th className="px-6 py-4 text-left   text-slate-500">
                     TITLE
                   </th>
 
 
-                  <th className="px-6 py-4 text-left">
+                  <th className="px-6 py-4 text-left text-slate-500">
                     TYPE
                   </th>
 
 
-                  <th className="px-6 py-4 text-left text-slate-400">
+                  <th className="px-6 py-4 text-left text-slate-500">
                     STATUS
                   </th>
 
 
-                  <th className="px-6 py-4 text-left">
+                  <th className="px-6 py-4 text-left text-slate-500">
                     DATE
                   </th>
 
 
-                  <th className="px-6 py-4 text-right text-slate-400">
+                  <th className="px-6 py-4 text-right text-slate-500">
                     ACTIONS
                   </th>
 
@@ -214,9 +259,13 @@ export default function Workspace() {
                   filteredDocuments.map((doc,index)=>(
 
                     <tr
-                      key={doc.id}
-                      className="border-t hover:bg-slate-50"
-                    >
+                    key={doc.id}
+                    className={`border-t hover:bg-slate-50 ${
+                      index % 2 === 0
+                      ? "bg-[#f8fafc]"
+                      : "bg-white"
+                    }`}
+                  >
 
                       <td className="px-6 py-5">
                         <input type="checkbox" />
@@ -228,15 +277,16 @@ export default function Workspace() {
                       </td>
 
 
-                      <td className="px-6 py-5">
+                     <td className="px-6 py-5">
 
-                        <h4 className="font-semibold">
-                          {doc.title}
-                        </h4>
-
-                        <p className="text-sm text-slate-500">
-                          {doc.filename}
-                        </p>
+                        <button
+                          onClick={() => setActiveDocument(doc)}
+                          className="text-left"
+                        >
+                          <h4 className="font-medium text-slate-900 hover:text-indigo-600">
+                            {doc.title}
+                          </h4>
+                        </button>
 
                       </td>
 
@@ -270,34 +320,27 @@ export default function Workspace() {
 
                         <div className="flex justify-end gap-3">
 
-                          <button
-                            onClick={() =>
-                              setActiveDocument(doc)
-                            }
-                            className="rounded-xl bg-indigo-50 px-4 py-2 text-indigo-600"
-                          >
-                            View
-                          </button>
+                         <button
+                        onClick={() => setViewDocument(doc)}
+                        className="rounded-xl bg-indigo-50 px-4 py-2 text-indigo-600"
+                      >
+                        View
+                      </button>
 
 
                           <button
-                            onClick={() =>
-                              setCheckModalOpen(true)
-                            }
-                            className="rounded-xl bg-green-50 px-4 py-2 text-green-600"
+                          onClick={() => setCheckDocument(doc)}
+                          className="rounded-xl bg-green-50 px-4 py-2 text-green-600"
                           >
-                            Check
+                          Check
                           </button>
-
 
                           <button
-                            onClick={() =>
-                              deleteDocument(doc.id)
-                            }
-                            className="rounded-xl bg-red-50 px-4 py-2 text-red-600"
-                          >
-                            Delete
-                          </button>
+                          onClick={() => setDeleteDoc(doc)}
+                          className="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-100"
+                        >
+                          <Trash2 size={18} />
+                        </button>
 
                         </div>
 
@@ -322,18 +365,20 @@ export default function Workspace() {
 
         {activeDocument && (
 
-          <div className="w-[32%]">
+            <div className="w-[32%] ">
 
-            <SummaryPanel
-              document={activeDocument}
-              onClose={() =>
-                setActiveDocument(null)
-              }
-            />
+              <SummaryPanel
+                document={activeDocument}
+                onClose={() =>
+                  setActiveDocument(null)
+                }
+              />
 
-          </div>
+            </div>
 
-        )}
+          )}
+
+        
 
       </div>
 
@@ -374,18 +419,49 @@ export default function Workspace() {
 
       {/* CHECK MODAL */}
 
-      {checkModalOpen && (
+     
+        {deleteDoc && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
 
-        <CheckModal
+            <div className="w-[420px] rounded-3xl bg-white p-6 shadow-xl">
 
-          onClose={() =>
-            setCheckModalOpen(false)
-          }
+              <h3 className="text-xl font-bold text-slate-900">
+                Delete Document
+              </h3>
 
-        />
+              <p className="mt-3 text-slate-600">
+                Are you sure you want to delete
+                <span className="font-semibold">
+                  {" "}{deleteDoc.title}
+                </span>
+                ?
+              </p>
 
-      )}
+              <div className="mt-6 flex justify-end gap-3">
 
+                <button
+                  onClick={() => setDeleteDoc(null)}
+                  className="rounded-xl border border-slate-200 px-5 py-2"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={() => {
+                    deleteDocument(deleteDoc.id);
+                    setDeleteDoc(null);
+                  }}
+                  className="rounded-xl bg-red-600 px-5 py-2 text-white"
+                >
+                  OK
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+        )}
 
     </AppShell>
   );
